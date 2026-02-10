@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { marked } from "marked";
 import MarkdownRenderer from "./MarkdownRenderer";
 
@@ -86,6 +86,8 @@ export default function MarkdownEditor() {
   const [shareUrl, setShareUrl] = useState("");
   const [copySuccess, setCopySuccess] = useState(false);
   const [isDark, setIsDark] = useState(false);
+  const [lineNumbers, setLineNumbers] = useState<number[]>([]);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     // Detect dark mode
@@ -104,6 +106,10 @@ export default function MarkdownEditor() {
       setHtml(rendered);
     };
     renderMarkdown();
+    
+    // Update line numbers
+    const lines = markdown.split('\n').length;
+    setLineNumbers(Array.from({ length: lines }, (_, i) => i + 1));
   }, [markdown]);
 
   const handleShare = async () => {
@@ -139,67 +145,90 @@ export default function MarkdownEditor() {
     }
   };
 
+  const handleReset = () => {
+    setMarkdown(defaultMarkdown);
+    setShareUrl("");
+  };
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(markdown);
+      alert("Markdown copied to clipboard!");
+    } catch (err) {
+      alert("Failed to copy markdown");
+    }
+  };
+
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div className="text-sm text-zinc-600 dark:text-zinc-400">
-          Start typing markdown on the left to see the preview on the right
+    <div className="flex h-screen flex-col">
+      {/* Toolbar */}
+      <div className="flex items-center justify-between border-b border-zinc-200 bg-white px-4 py-2 dark:border-zinc-700 dark:bg-zinc-900">
+        <div className="flex items-center gap-2">
+          <button
+            onClick={handleReset}
+            className="rounded px-3 py-1 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
+          >
+            Reset
+          </button>
+          <button
+            onClick={handleCopy}
+            className="rounded px-3 py-1 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
+          >
+            Copy
+          </button>
+          <button
+            onClick={handleShare}
+            disabled={!markdown || isSharing}
+            className="rounded bg-blue-600 px-3 py-1 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {isSharing ? "Sharing..." : "Share"}
+          </button>
         </div>
-        <button
-          onClick={handleShare}
-          disabled={!markdown || isSharing}
-          className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {isSharing ? "Sharing..." : "Share"}
-        </button>
+        
+        {shareUrl && (
+          <div className="flex items-center gap-2">
+            <input
+              type="text"
+              value={shareUrl}
+              readOnly
+              className="w-64 rounded border border-zinc-300 bg-white px-2 py-1 text-xs dark:border-zinc-600 dark:bg-zinc-800"
+            />
+            <button
+              onClick={copyToClipboard}
+              className="rounded bg-green-600 px-2 py-1 text-xs text-white hover:bg-green-700"
+            >
+              {copySuccess ? "Copied!" : "Copy Link"}
+            </button>
+          </div>
+        )}
       </div>
 
-      {shareUrl && (
-        <div className="rounded-lg bg-green-50 p-4 dark:bg-green-900/20">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex-1">
-              <p className="text-sm font-medium text-green-800 dark:text-green-200">
-                Share link created!
-              </p>
-              <div className="mt-1 flex items-center gap-2">
-                <input
-                  type="text"
-                  value={shareUrl}
-                  readOnly
-                  className="flex-1 rounded border border-green-300 bg-white px-2 py-1 text-sm dark:border-green-700 dark:bg-zinc-800"
-                />
-                <button
-                  onClick={copyToClipboard}
-                  className="rounded bg-green-600 px-3 py-1 text-sm text-white hover:bg-green-700"
-                >
-                  {copySuccess ? "Copied!" : "Copy"}
-                </button>
+      {/* Editor and Preview */}
+      <div className="grid flex-1 grid-cols-2 overflow-hidden">
+        {/* Left: Editor with Line Numbers */}
+        <div className="flex overflow-hidden border-r border-zinc-200 dark:border-zinc-700">
+          {/* Line Numbers */}
+          <div className="select-none overflow-y-auto bg-zinc-50 px-2 py-4 text-right font-mono text-sm text-zinc-400 dark:bg-zinc-900">
+            {lineNumbers.map((num) => (
+              <div key={num} className="leading-6">
+                {num}
               </div>
-            </div>
+            ))}
           </div>
-        </div>
-      )}
-
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="flex flex-col">
-          <label className="mb-2 text-sm font-medium text-zinc-900 dark:text-zinc-100">
-            Markdown Input
-          </label>
+          
+          {/* Textarea */}
           <textarea
+            ref={textareaRef}
             value={markdown}
             onChange={(e) => setMarkdown(e.target.value)}
-            placeholder="Type your markdown here..."
-            className="min-h-[600px] rounded-lg border border-zinc-300 bg-white p-4 font-mono text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+            className="flex-1 resize-none bg-white px-4 py-4 font-mono text-sm leading-6 text-zinc-900 focus:outline-none dark:bg-zinc-800 dark:text-zinc-100"
+            spellCheck={false}
           />
         </div>
 
-        <div className="flex flex-col">
-          <label className="mb-2 text-sm font-medium text-zinc-900 dark:text-zinc-100">
-            Preview
-          </label>
-          <div className="min-h-[600px] overflow-auto rounded-lg border border-zinc-300 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-800">
-            <MarkdownRenderer html={html} isDark={isDark} />
-          </div>
+        {/* Right: Preview */}
+        <div className="overflow-y-auto bg-white px-8 py-6 dark:bg-zinc-800">
+          <MarkdownRenderer html={html} isDark={isDark} />
         </div>
       </div>
     </div>
