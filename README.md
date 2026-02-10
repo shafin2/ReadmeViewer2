@@ -1,36 +1,97 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Markdown Live Preview
+
+A simple web application for creating, previewing, and sharing markdown documents in real-time.
+
+## Features
+
+- **Live Preview**: See your markdown formatted in real-time as you type
+- **Split Screen**: Edit markdown on the left, view formatted result on the right
+- **Share Functionality**: Generate shareable links for your markdown documents
+- **Auto-Expiry**: Shared documents automatically expire after 30 days
+- **Dark Mode Support**: Fully supports light and dark themes
+- **Responsive Design**: Works on desktop and mobile devices
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
 
+- Node.js 18+ installed
+- MongoDB database (local or MongoDB Atlas)
+
+### Installation
+
+1. Clone the repository:
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone <your-repo-url>
+cd markdown-preview
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Install dependencies:
+```bash
+npm install
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3. Set up environment variables:
+```bash
+cp .env.local.example .env.local
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Edit `.env.local` and add your MongoDB connection string:
+```
+MONGODB_URI=your_mongodb_connection_string_here
+```
 
-## Learn More
+4. Run the development server:
+```bash
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+5. Open [http://localhost:3000](http://localhost:3000) in your browser
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Usage
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. **Create Markdown**: Type or paste your markdown in the left panel
+2. **Preview**: See the formatted result in real-time on the right panel
+3. **Share**: Click the "Share" button to generate a shareable link
+4. **Copy Link**: Use the copy button to copy the share link to clipboard
+5. **View Shared**: Anyone with the link can view the shared markdown
 
-## Deploy on Vercel
+## Technology Stack
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- **Framework**: Next.js 16 with App Router
+- **Language**: TypeScript
+- **Styling**: Tailwind CSS with Typography plugin
+- **Markdown Parser**: Marked
+- **Database**: MongoDB with Mongoose
+- **ID Generation**: nanoid
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Project Structure
+
+```
+src/
+├── app/
+│   ├── page.tsx              # Main editor page
+│   ├── api/share/            # API route for creating shares
+│   └── shared/[shareId]/     # Shared markdown view page
+├── components/
+│   └── MarkdownEditor.tsx    # Main editor component
+└── lib/
+    ├── mongodb.ts            # MongoDB connection
+    └── models/
+        └── Share.ts          # Share document model
+```
+
+## Build for Production
+
+```bash
+npm run build
+npm start
+```
+
+## Environment Variables
+
+- `MONGODB_URI`: MongoDB connection string (required)
+
+## License
+
+This project is open source and available under the MIT License.
