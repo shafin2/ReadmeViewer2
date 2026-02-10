@@ -25,3 +25,23 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Mermaid diagram styling */
+.mermaid-diagram {
+  @apply my-6 flex justify-center overflow-x-auto rounded-lg bg-white p-4 dark:bg-zinc-900;
+}
+
+.mermaid-diagram svg {
+  @apply max-w-full;
+}
+
+/* Enhanced code block styling */
+.enhanced-code-block {
+  @apply my-4 overflow-hidden rounded-lg;
+}
+
+/* Syntax highlighter overrides */
+.syntax-highlighted-code pre {
+  @apply m-0;
+}
+

@@ -2,6 +2,13 @@ import { notFound } from "next/navigation";
 import { marked } from "marked";
 import dbConnect from "@/lib/mongodb";
 import Share from "@/lib/models/Share";
+import MarkdownRenderer from "@/components/MarkdownRenderer";
+
+// Configure marked
+marked.setOptions({
+  gfm: true,
+  breaks: true,
+});
 
 interface PageProps {
   params: Promise<{
@@ -45,10 +52,7 @@ export default async function SharedPage({ params }: PageProps) {
       </header>
       <main className="mx-auto max-w-4xl px-4 py-8">
         <div className="rounded-lg border border-zinc-300 bg-white p-8 dark:border-zinc-700 dark:bg-zinc-800">
-          <div
-            className="prose prose-zinc dark:prose-invert max-w-none"
-            dangerouslySetInnerHTML={{ __html: html }}
-          />
+          <MarkdownRenderer html={html} />
         </div>
       </main>
     </div>

@@ -2,13 +2,101 @@
 
 import { useState, useEffect } from "react";
 import { marked } from "marked";
+import MarkdownRenderer from "./MarkdownRenderer";
+
+// Configure marked for better parsing
+marked.setOptions({
+  gfm: true, // GitHub Flavored Markdown
+  breaks: true, // Convert \n to <br>
+});
+
+const defaultMarkdown = `# Welcome to Markdown Live Preview
+
+## Features
+
+This editor supports advanced markdown features including:
+
+### Mermaid Diagrams
+Create flowcharts, sequence diagrams, and more!
+
+\`\`\`mermaid
+graph TD
+    A[Start] --> B{Is it working?}
+    B -->|Yes| C[Great!]
+    B -->|No| D[Debug it]
+    D --> B
+    C --> E[End]
+\`\`\`
+
+### Code Syntax Highlighting
+
+\`\`\`javascript
+function greet(name) {
+  console.log(\`Hello, \${name}!\`);
+  return true;
+}
+
+greet("World");
+\`\`\`
+
+\`\`\`python
+def factorial(n):
+    if n <= 1:
+        return 1
+    return n * factorial(n - 1)
+
+print(factorial(5))
+\`\`\`
+
+### Tables
+
+| Feature | Supported |
+|---------|-----------|
+| Mermaid | ✅ |
+| Code Highlighting | ✅ |
+| Tables | ✅ |
+| Task Lists | ✅ |
+
+### Task Lists
+
+- [x] Basic markdown
+- [x] Code blocks
+- [x] Mermaid diagrams
+- [ ] Your content here!
+
+### More Examples
+
+**Bold text** and *italic text*
+
+> Blockquotes are supported too!
+
+1. Ordered lists
+2. Work perfectly
+3. Try them out
+
+---
+
+Start editing to see your own markdown rendered!
+`;
 
 export default function MarkdownEditor() {
-  const [markdown, setMarkdown] = useState("");
+  const [markdown, setMarkdown] = useState(defaultMarkdown);
   const [html, setHtml] = useState("");
   const [isSharing, setIsSharing] = useState(false);
   const [shareUrl, setShareUrl] = useState("");
   const [copySuccess, setCopySuccess] = useState(false);
+  const [isDark, setIsDark] = useState(false);
+
+  useEffect(() => {
+    // Detect dark mode
+    const darkMode = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    setIsDark(darkMode);
+
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    const handler = (e: MediaQueryListEvent) => setIsDark(e.matches);
+    mediaQuery.addEventListener("change", handler);
+    return () => mediaQuery.removeEventListener("change", handler);
+  }, []);
 
   useEffect(() => {
     const renderMarkdown = async () => {
@@ -100,7 +188,7 @@ export default function MarkdownEditor() {
           <textarea
             value={markdown}
             onChange={(e) => setMarkdown(e.target.value)}
-            placeholder="# Hello World&#10;&#10;Type your **markdown** here..."
+            placeholder="Type your markdown here..."
             className="min-h-[600px] rounded-lg border border-zinc-300 bg-white p-4 font-mono text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
           />
         </div>
@@ -110,10 +198,7 @@ export default function MarkdownEditor() {
             Preview
           </label>
           <div className="min-h-[600px] overflow-auto rounded-lg border border-zinc-300 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-800">
-            <div
-              className="prose prose-zinc dark:prose-invert max-w-none"
-              dangerouslySetInnerHTML={{ __html: html }}
-            />
+            <MarkdownRenderer html={html} isDark={isDark} />
           </div>
         </div>
       </div>
