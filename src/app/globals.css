@@ -39,6 +39,24 @@ body {
   @apply max-w-full;
 }
 
+/* Code block styling - simple black and white */
+.prose pre {
+  @apply bg-transparent border border-zinc-200 dark:border-zinc-700 !important;
+}
+
+.prose code {
+  @apply bg-transparent text-zinc-900 dark:text-zinc-100 !important;
+}
+
+.prose pre code {
+  @apply bg-transparent !important;
+}
+
+/* Inline code */
+.prose :not(pre) > code {
+  @apply bg-zinc-100 dark:bg-zinc-800 px-1 py-0.5 rounded text-zinc-900 dark:text-zinc-100 !important;
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 12px;
