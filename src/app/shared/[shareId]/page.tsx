@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { marked } from "marked";
 import dbConnect from "@/lib/mongodb";
 import Share from "@/lib/models/Share";
-import MarkdownRenderer from "@/components/MarkdownRenderer";
+import SharedContent from "@/components/SharedContent";
 
 // Configure marked
 marked.setOptions({
@@ -51,9 +51,7 @@ export default async function SharedPage({ params }: PageProps) {
         </div>
       </header>
       <main className="mx-auto max-w-4xl px-4 py-8">
-        <div className="rounded-lg border border-zinc-300 bg-white p-8 dark:border-zinc-700 dark:bg-zinc-800">
-          <MarkdownRenderer html={html} />
-        </div>
+        <SharedContent html={html} />
       </main>
     </div>
   );
