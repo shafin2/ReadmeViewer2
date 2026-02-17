@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { marked } from "marked";
 import MarkdownRenderer from "./MarkdownRenderer";
+import { exportToPDF, exportToWord } from "@/lib/exportUtils";
 
 // Configure marked for better parsing
 marked.setOptions({
@@ -87,7 +88,9 @@ export default function MarkdownEditor() {
   const [copySuccess, setCopySuccess] = useState(false);
   const [isDark, setIsDark] = useState(false);
   const [lineNumbers, setLineNumbers] = useState<number[]>([]);
+  const [isExporting, setIsExporting] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     // Detect dark mode
@@ -159,6 +162,32 @@ export default function MarkdownEditor() {
     }
   };
 
+  const handleExportPDF = async () => {
+    if (!previewRef.current) return;
+    
+    setIsExporting(true);
+    try {
+      await exportToPDF(previewRef.current, "markdown-document.pdf");
+    } catch (error) {
+      alert("Failed to export PDF. Please try again.");
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  const handleExportWord = async () => {
+    if (!previewRef.current) return;
+    
+    setIsExporting(true);
+    try {
+      await exportToWord(previewRef.current, "markdown-document.docx");
+    } catch (error) {
+      alert("Failed to export Word document. Please try again.");
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   return (
     <div className="flex h-screen flex-col">
       {/* Toolbar */}
@@ -182,6 +211,21 @@ export default function MarkdownEditor() {
             className="rounded bg-blue-600 px-3 py-1 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSharing ? "Sharing..." : "Share"}
+          </button>
+          <div className="mx-2 h-6 w-px bg-zinc-300 dark:bg-zinc-600" />
+          <button
+            onClick={handleExportPDF}
+            disabled={!markdown || isExporting}
+            className="rounded px-3 py-1 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            📄 Export PDF
+          </button>
+          <button
+            onClick={handleExportWord}
+            disabled={!markdown || isExporting}
+            className="rounded px-3 py-1 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            📝 Export Word
           </button>
         </div>
         
@@ -228,7 +272,9 @@ export default function MarkdownEditor() {
 
         {/* Right: Preview */}
         <div className="overflow-y-auto bg-white px-8 py-6 dark:bg-zinc-800">
-          <MarkdownRenderer html={html} isDark={isDark} />
+          <div ref={previewRef}>
+            <MarkdownRenderer html={html} isDark={isDark} />
+          </div>
         </div>
       </div>
     </div>
