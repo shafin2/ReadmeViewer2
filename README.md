@@ -144,3 +144,10 @@ npm start
 ## 📝 License
 
 This project is open source and available under the MIT License.
+
+
+---
+
+## Author
+
+Built by **[Shafin Zaman](https://www.shafinzaman.dev)** (Shafin Uz Zaman), Senior AI Engineer. More of my work: [shafinzaman.dev/work](https://www.shafinzaman.dev/work).
